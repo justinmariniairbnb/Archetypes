@@ -1,0 +1,226 @@
+
+<style>
+  .tool { padding: 1.5rem 0; }
+  .archetype-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .tab-btn {
+    padding: 8px 14px; font-size: 13px; border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary);
+    color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s;
+    font-family: var(--font-sans);
+  }
+  .tab-btn:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+  .tab-btn.active { background: var(--color-background-info); color: var(--color-text-info); border-color: var(--color-border-info); font-weight: 500; }
+  .archetype-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+  .card-header { padding: 1rem 1.25rem 0.75rem; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .card-header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .archetype-name { font-size: 17px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 4px; }
+  .archetype-desc { font-size: 13px; color: var(--color-text-secondary); margin: 0; line-height: 1.5; }
+  .north-star { font-size: 12px; padding: 4px 10px; border-radius: var(--border-radius-md); background: var(--color-background-secondary); color: var(--color-text-secondary); border: 0.5px solid var(--color-border-tertiary); white-space: nowrap; flex-shrink: 0; }
+  .levels-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .level-col { padding: 1rem 1.25rem; }
+  .level-col:not(:last-child) { border-right: 0.5px solid var(--color-border-tertiary); }
+  .level-label { font-size: 11px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; margin: 0 0 10px; }
+  .crawl-label { color: var(--color-text-warning); }
+  .walk-label { color: var(--color-text-info); }
+  .run-label { color: var(--color-text-success); }
+  .behavior-list { list-style: none; padding: 0; margin: 0 0 12px; }
+  .behavior-list li { font-size: 13px; color: var(--color-text-primary); padding: 4px 0; line-height: 1.5; display: flex; align-items: flex-start; gap: 6px; }
+  .behavior-list li::before { content: '—'; color: var(--color-text-tertiary); flex-shrink: 0; margin-top: 1px; }
+  .metrics-label { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.04em; margin: 10px 0 6px; }
+  .metric-pill { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 20px; margin: 2px 2px 2px 0; }
+  .crawl-pill { background: var(--color-background-warning); color: var(--color-text-warning); }
+  .walk-pill { background: var(--color-background-info); color: var(--color-text-info); }
+  .run-pill { background: var(--color-background-success); color: var(--color-text-success); }
+  .coaching-q { margin-top: 10px; padding: 10px 12px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); border-left: 2px solid var(--color-border-secondary); border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  .coaching-q p { font-size: 12px; color: var(--color-text-secondary); margin: 0; line-height: 1.5; font-style: italic; }
+  .coaching-q-label { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 4px; }
+  .progress-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .progress-track { flex: 1; height: 4px; background: var(--color-border-tertiary); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 2px; }
+  .progress-crawl { background: #EF9F27; }
+  .progress-walk { background: #378ADD; }
+  .progress-run { background: #639922; }
+  .progress-label { font-size: 11px; color: var(--color-text-tertiary); min-width: 32px; text-align: right; }
+</style>
+
+<div class="tool">
+  <h2 class="sr-only">Recruiter archetype coaching rubric with crawl, walk, run levels for five archetypes</h2>
+
+  <div class="archetype-tabs" id="tabs"></div>
+  <div id="card-container"></div>
+</div>
+
+<script>
+const archetypes = [
+  {
+    id: "foundation",
+    name: "Foundation builder",
+    icon: "ti-building",
+    desc: "Masters the basics of partnering — tight kickoffs, clear scorecards, no ambiguity on success criteria before sourcing begins.",
+    northStar: "Reqs → relationships",
+    crawl: {
+      behaviors: ["Runs structured kickoff for every req", "Confirms scorecard exists before sourcing", "Keeps ATS and candidate status current"],
+      metrics: ["Scorecard completion rate", "Req hygiene score", "Kickoff % before sourcing"],
+      coaching: "Ask: 'Walk me through your last kickoff. What did you align on before you posted the role?'"
+    },
+    walk: {
+      behaviors: ["Pushes back on vague job specs", "Aligns HM on must-have vs. nice-to-have", "Sets clear SLAs with HM upfront"],
+      metrics: ["HM satisfaction — partnership quality", "Rework rate (reschedules, late passes)", "Req-to-first-screen time"],
+      coaching: "Ask: 'Tell me about a time you pushed back on a req. What changed?'"
+    },
+    run: {
+      behaviors: ["HMs bring them in before a req is written", "Defines what 'great' looks like at the team level", "Coaches HMs on calibration and bar-raising"],
+      metrics: ["% reqs with pre-approval involvement", "HM trust score", "Calibration sessions held"],
+      coaching: "Ask: 'Which HMs treat you as a strategic partner? What did you do to earn that?'"
+    }
+  },
+  {
+    id: "scout",
+    name: "Talent scout",
+    icon: "ti-map-search",
+    desc: "Sourcing-first recruiter who maps talent markets and builds pipelines before urgency hits.",
+    northStar: "Who's already doing the thing — reverse engineer",
+    crawl: {
+      behaviors: ["Sources beyond job board inbound", "Builds basic boolean search strings", "Tracks outreach response rates"],
+      metrics: ["Outreach response rate", "% sourced vs. inbound hires", "Pipeline size per open req"],
+      coaching: "Ask: 'Where did your last 3 hires come from? What did you do to find them?'"
+    },
+    walk: {
+      behaviors: ["Maps competitor talent pools proactively", "Builds pipelines 30–60 days before req opens", "Identifies adjacent skill sets for hard-to-fill roles"],
+      metrics: ["Pipeline-to-interview conversion", "Time-to-fill on pre-piped reqs vs. cold", "Talent map coverage on key role families"],
+      coaching: "Ask: 'Which roles do you have warm pipelines for right now — before a req exists?'"
+    },
+    run: {
+      behaviors: ["Delivers talent market briefings to HMs unprompted", "Shapes how business thinks about talent availability", "Reverse-engineers from top performers to build search profiles"],
+      metrics: ["Talent briefings delivered", "HM decisions influenced by market data", "% hires from non-traditional backgrounds"],
+      coaching: "Ask: 'When did your market intelligence change a hiring decision or a job spec?'"
+    }
+  },
+  {
+    id: "process",
+    name: "Process driver",
+    icon: "ti-settings-2",
+    desc: "Owns speed and quality of the hiring loop. Holds interviewers accountable, tightens time-in-stage, makes the machine run.",
+    northStar: "Identify the small steps → specific goals",
+    crawl: {
+      behaviors: ["Tracks time-in-stage per req", "Chases interviewer feedback within SLA", "Flags stalled reqs proactively"],
+      metrics: ["Interviewer feedback submission rate", "Average time-in-stage", "% reqs over 60 days"],
+      coaching: "Ask: 'Show me your oldest req. What's stalling it and what have you done about it?'"
+    },
+    walk: {
+      behaviors: ["Identifies recurring drop-off patterns in funnel", "Reduces scheduling friction through process changes", "Brings weekly pipeline read to HM with recommendations"],
+      metrics: ["Funnel drop-off identification rate", "Scheduling SLA adherence", "Req aging trend (improving?)"],
+      coaching: "Ask: 'What's one process change you made in the last quarter that sped up a search?'"
+    },
+    run: {
+      behaviors: ["Redesigns broken interview loops, not just patches them", "Influences team-wide process standards", "Uses data to recommend structural changes to HM or EX"],
+      metrics: ["Process improvements actioned", "Cross-req pattern identification", "Reduction in team-wide time-in-stage"],
+      coaching: "Ask: 'What systemic problem have you fixed — not just for your reqs, but for the whole team?'"
+    }
+  },
+  {
+    id: "advocate",
+    name: "Candidate advocate",
+    icon: "ti-heart-handshake",
+    desc: "Obsessed with the candidate journey. Invests in communication, personalized closes, and keeping silver medalists warm.",
+    northStar: "Candidate experience — define roles & success",
+    crawl: {
+      behaviors: ["Sets expectations with candidates at each stage", "Provides timely status updates without being chased", "Asks candidates for feedback post-process"],
+      metrics: ["Candidate NPS", "Offer acceptance rate", "Decline reasons — process-related %"],
+      coaching: "Ask: 'When did a candidate turn down an offer? What did you learn from that?'"
+    },
+    walk: {
+      behaviors: ["Personalizes outreach and close conversations", "Manages competing offers proactively", "Keeps silver medalists warm for future roles"],
+      metrics: ["Silver medalist re-engagement rate", "Competing offer close rate", "Candidate-reported communication quality"],
+      coaching: "Ask: 'Walk me through how you closed your last hard-to-land candidate.'"
+    },
+    run: {
+      behaviors: ["Audits and redesigns candidate experience end-to-end", "Coaches interviewers on candidate perception", "Shares candidate feedback patterns with EX to drive change"],
+      metrics: ["Process completion rate (drop-off reduction)", "Interviewer experience score (candidate view)", "Experience improvements actioned org-wide"],
+      coaching: "Ask: 'What have you changed about the interview process based on candidate feedback?'"
+    }
+  },
+  {
+    id: "connector",
+    name: "Dependency navigator",
+    icon: "ti-network",
+    desc: "Manages the web of dependencies — EX, comp, finance, legal — so nothing stalls silently. Knows who needs to be in the room and when.",
+    northStar: "Dependencies → EX/Talent → calibration → define roadmap",
+    crawl: {
+      behaviors: ["Identifies comp, legal, or EX dependencies at kickoff", "Escalates blockers early rather than waiting", "Keeps all parties informed on req status"],
+      metrics: ["Blocker identification lag (days)", "Stakeholder alignment rate before offer", "% reqs stalled on dependency vs. active search"],
+      coaching: "Ask: 'Tell me about a req that got stuck. When did you know it was stuck and what did you do?'"
+    },
+    walk: {
+      behaviors: ["Builds roadmap for each req including dependency milestones", "Anticipates comp or leveling issues before offer stage", "Proactively loops in EX and finance at the right moments"],
+      metrics: ["Roadmap accuracy vs. actual close", "Offer-stage surprise rate (comp, level issues)", "Stakeholder NPS — cross-functional partners"],
+      coaching: "Ask: 'Show me a req roadmap. What dependencies did you plan for upfront?'"
+    },
+    run: {
+      behaviors: ["Identifies systemic dependency blockers across the org", "Builds shared processes with EX and finance to reduce friction", "Advises on headcount planning and build/buy/borrow decisions"],
+      metrics: ["Systemic blockers surfaced and resolved", "Reqs avoided via internal mobility or restructuring", "Contribution to headcount planning accuracy"],
+      coaching: "Ask: 'When did your work prevent a req from opening — by solving the problem a different way?'"
+    }
+  }
+];
+
+let active = 0;
+
+function renderTabs() {
+  const container = document.getElementById('tabs');
+  container.innerHTML = archetypes.map((a, i) => `
+    <button class="tab-btn ${i === active ? 'active' : ''}" onclick="setActive(${i})">
+      <i class="ti ${a.icon}" aria-hidden="true" style="font-size:14px; margin-right:5px; vertical-align:-1px;"></i>${a.name}
+    </button>
+  `).join('');
+}
+
+function renderCard() {
+  const a = archetypes[active];
+  const container = document.getElementById('card-container');
+  container.innerHTML = `
+    <div class="archetype-card">
+      <div class="card-header">
+        <div class="card-header-top">
+          <div>
+            <p class="archetype-name"><i class="ti ${a.icon}" aria-hidden="true" style="font-size:17px; vertical-align:-2px; margin-right:6px;"></i>${a.name}</p>
+            <p class="archetype-desc">${a.desc}</p>
+          </div>
+          <span class="north-star"><i class="ti ti-quote" aria-hidden="true" style="font-size:11px; margin-right:3px;"></i>${a.northStar}</span>
+        </div>
+      </div>
+      <div class="levels-grid">
+        ${renderLevel('Crawl', a.crawl, 'crawl')}
+        ${renderLevel('Walk', a.walk, 'walk')}
+        ${renderLevel('Run', a.run, 'run')}
+      </div>
+    </div>
+  `;
+}
+
+function renderLevel(label, data, tier) {
+  return `
+    <div class="level-col">
+      <p class="level-label ${tier}-label">${label}</p>
+      <ul class="behavior-list">
+        ${data.behaviors.map(b => `<li>${b}</li>`).join('')}
+      </ul>
+      <p class="metrics-label">Measure by</p>
+      ${data.metrics.map(m => `<span class="metric-pill ${tier}-pill">${m}</span>`).join('')}
+      <div class="coaching-q">
+        <p class="coaching-q-label">Coaching prompt</p>
+        <p>${data.coaching}</p>
+      </div>
+    </div>
+  `;
+}
+
+function setActive(i) {
+  active = i;
+  renderTabs();
+  renderCard();
+}
+
+renderTabs();
+renderCard();
+</script>
